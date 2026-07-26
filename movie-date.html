@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Private Screening for Two</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a0f1e;
+    --bg-deep: #0f0714;
+    --bg-glow: #2a1a30;
+    --paper: #f4ead5;
+    --paper-shadow: #e5d9bf;
+    --ink: #2c1810;
+    --ink-soft: #7a5a48;
+    --rose: #c67b8a;
+    --gold: #d4a574;
+    --star: #f4ead5;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: radial-gradient(ellipse at 25% 20%, var(--bg-glow) 0%, var(--bg) 45%, var(--bg-deep) 100%);
+    color: var(--paper);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 20px;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Starfield */
+  .stars {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .star {
+    position: absolute;
+    background: var(--star);
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: twinkle 5s ease-in-out infinite;
+  }
+
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 0.7; }
+  }
+
+  .eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 14px;
+    z-index: 1;
+    text-align: center;
+  }
+
+  .title {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(30px, 5.5vw, 46px);
+    text-align: center;
+    margin-bottom: 22px;
+    color: var(--paper);
+    z-index: 1;
+    line-height: 1.15;
+    letter-spacing: 0.01em;
+  }
+
+  .showtime {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    opacity: 0.8;
+    margin-bottom: 56px;
+    text-transform: uppercase;
+    z-index: 1;
+    text-align: center;
+  }
+
+  /* Ticket */
+  .ticket {
+    background: var(--paper);
+    color: var(--ink);
+    display: flex;
+    width: 100%;
+    max-width: 720px;
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,0.55),
+      0 0 0 1px rgba(212, 165, 116, 0.25),
+      inset 0 0 60px rgba(198, 123, 138, 0.06);
+    position: relative;
+    z-index: 1;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.5s ease;
+    cursor: pointer;
+    border-radius: 2px;
+  }
+
+  .ticket:hover {
+    transform: translateY(-6px);
+    box-shadow:
+      0 40px 80px -20px rgba(0,0,0,0.65),
+      0 0 0 1px rgba(212, 165, 116, 0.5),
+      0 0 80px rgba(198, 123, 138, 0.25);
+  }
+
+  .stub {
+    flex: 1;
+    padding: 40px 34px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 280px;
+    position: relative;
+  }
+
+  .stub-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  .stub-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-weight: 500;
+    font-style: italic;
+    font-size: clamp(44px, 7vw, 64px);
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    line-height: 1;
+    margin-top: 24px;
+  }
+
+  .stub-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--ink-soft);
+    letter-spacing: 0.2em;
+    margin-top: 40px;
+    text-transform: uppercase;
+  }
+
+  .stub-meta strong {
+    display: block;
+    color: var(--ink);
+    font-size: 11px;
+    margin-top: 5px;
+    letter-spacing: 0.15em;
+    font-weight: 700;
+  }
+
+  /* Perforation */
+  .perforation {
+    width: 2px;
+    background-image: linear-gradient(to bottom, var(--ink-soft) 50%, transparent 50%);
+    background-size: 2px 8px;
+    background-repeat: repeat-y;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .perforation::before,
+  .perforation::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 22px;
+    height: 22px;
+    background: var(--bg);
+    border-radius: 50%;
+  }
+
+  .perforation::before { top: -11px; }
+  .perforation::after { bottom: -11px; }
+
+  .heart {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: var(--rose);
+    font-size: 18px;
+    background: var(--paper);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    box-shadow: 0 0 0 4px var(--paper), 0 4px 12px rgba(198, 123, 138, 0.3);
+    z-index: 2;
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .ticket:hover .heart {
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+
+  .cta {
+    margin-top: 36px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    text-align: center;
+    z-index: 1;
+  }
+
+  .footer {
+    margin-top: 48px;
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--paper);
+    opacity: 0.55;
+    text-align: center;
+    z-index: 1;
+    letter-spacing: 0.02em;
+  }
+
+  @media (max-width: 640px) {
+    body { padding: 32px 16px; }
+    .ticket { flex-direction: column; max-width: 340px; }
+    .stub {
+      min-height: auto;
+      padding: 32px 24px;
+      text-align: center;
+      align-items: center;
+    }
+    .stub-meta {
+      justify-content: center;
+      gap: 48px;
+      width: 100%;
+    }
+    .perforation {
+      width: 100%;
+      height: 2px;
+      background-image: linear-gradient(to right, var(--ink-soft) 50%, transparent 50%);
+      background-size: 8px 2px;
+      background-repeat: repeat-x;
+    }
+    .perforation::before {
+      top: 50%;
+      left: -11px;
+      transform: translateY(-50%);
+    }
+    .perforation::after {
+      bottom: auto;
+      top: 50%;
+      left: auto;
+      right: -11px;
+      transform: translate(50%, -50%);
+    }
+    .title { margin-bottom: 40px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .star { animation: none; opacity: 0.4; }
+    .ticket, .heart { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <div class="eyebrow">Tonight&rsquo;s Feature Presentation</div>
+  <h1 class="title">A private screening<br>for two</h1>
+
+  <div class="showtime">July 25 &middot; 10:00 PM &middot; Toronto</div>
+
+  <a href="https://meet.google.com/oxg-eqvo-nhg" class="ticket" target="_blank" rel="noopener">
+    <div class="stub">
+      <div class="stub-label">Admit One</div>
+      <div class="stub-name">Roni</div>
+      <div class="stub-meta">
+        <div>Row A<strong>Seat 01</strong></div>
+        <div>Section<strong>Heart</strong></div>
+      </div>
+    </div>
+    <div class="perforation">
+      <div class="heart">&#9829;</div>
+    </div>
+    <div class="stub">
+      <div class="stub-label">Admit One</div>
+      <div class="stub-name">Jay</div>
+      <div class="stub-meta">
+        <div>Row A<strong>Seat 02</strong></div>
+        <div>Section<strong>Heart</strong></div>
+      </div>
+    </div>
+  </a>
+
+  <div class="cta">Tap the ticket when you&rsquo;re ready</div>
+
+  <div class="footer">The screening begins the moment you both arrive.</div>
+
+  <script>
+    // Gentle starfield
+    (function() {
+      const container = document.getElementById('stars');
+      const count = 65;
+      for (let i = 0; i < count; i++) {
+        const s = document.createElement('div');
+        s.className = 'star';
+        const size = Math.random() * 2 + 0.4;
+        s.style.width = size + 'px';
+        s.style.height = size + 'px';
+        s.style.left = Math.random() * 100 + '%';
+        s.style.top = Math.random() * 100 + '%';
+        s.style.animationDelay = Math.random() * 5 + 's';
+        s.style.animationDuration = (4 + Math.random() * 3) + 's';
+        container.appendChild(s);
+      }
+    })();
+  </script>
+</body>
+</html>
